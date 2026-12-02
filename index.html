@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha Agenda</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F9;--card:#fff;--ink:#15202B;--mut:#66758A;--line:#E1E7EF;--acc:#2F5BEA;--acc-s:#E8EEFF;--amb:#F5A623;--amb-s:#FFF4DB;--red:#D9363E;--red-s:#FDECEC;--grn:#1E9E6A;--grn-s:#E4F6EE;
+font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);box-sizing:border-box;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 110px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:1.9rem;font-weight:800;letter-spacing:-.02em}
+.date{color:var(--mut);text-transform:capitalize;font-size:.95rem;margin-top:2px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px;font-weight:600;font-size:.9rem}
+.btn:hover{border-color:#c5d0e0}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#2449c2}
+.btn.danger{color:var(--red)}
+#bell.on{background:var(--grn-s);border-color:#b9e6d2;color:var(--grn)}
+#bell.off{background:var(--red-s);border-color:#f3c3c5;color:var(--red)}
+.quick{display:flex;gap:8px;margin-bottom:18px}
+.quick input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px 16px;font-size:1rem}
+.quick input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-s)}
+#spot h2{font-size:1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+#spot h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--amb);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,166,35,.6)}100%{box-shadow:0 0 0 12px rgba(245,166,35,0)}}
+.spot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--amb-s);border:2px solid var(--amb);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.spot.late{background:var(--red-s);border-color:var(--red)}
+.spot .sbody{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px}
+.spot b{font-size:1.1rem;overflow-wrap:anywhere}
+.spot span{font-size:.88rem;color:var(--mut)}
+.sbtn{display:flex;gap:8px;flex-wrap:wrap}
+#spot{margin-bottom:8px}
+.tabs{display:flex;gap:6px;background:#E6ECF4;border-radius:14px;padding:4px;margin:14px 0}
+.tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:9px 6px;font-weight:600;font-size:.9rem;color:var(--mut)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(21,32,43,.12)}
+.tabs i{font-style:normal;font-weight:800;margin-left:4px;color:var(--acc)}
+#list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.task{display:flex;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:12px 10px}
+.task.top{border-left-color:var(--acc)}
+.task.alert{border-left-color:var(--amb);background:#FFFBF0}
+.task.late{border-left-color:var(--red);background:#FFF8F8}
+.task.done{opacity:.6}
+.task.done .ttl{text-decoration:line-through}
+.task.dragging{box-shadow:0 14px 34px rgba(21,32,43,.22);transform:scale(1.02);position:relative;z-index:5}
+#list.sorting{user-select:none;-webkit-user-select:none}
+.grip{touch-action:none;cursor:grab;color:#a2afc1;padding:6px 4px;font-weight:800;letter-spacing:-2px;user-select:none;line-height:1.2}
+.grip:active{cursor:grabbing}
+.chk{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #b7c3d5;background:#fff;color:#fff;font-weight:800;line-height:1;padding:0;margin-top:2px}
+.chk:hover{border-color:var(--grn)}
+.done .chk{background:var(--grn);border-color:var(--grn)}
+.body{flex:1;min-width:0;cursor:pointer}
+.ttl{font-weight:600;font-size:1.02rem;overflow-wrap:anywhere}
+.note{color:var(--mut);font-size:.9rem;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:8px;padding:3px 8px;margin:7px 6px 0 0;background:#EEF2F8;color:var(--mut)}
+.tag.alert{background:var(--amb-s);color:#9A6200}
+.tag.late{background:var(--red-s);color:var(--red)}
+.tag.top{background:var(--acc-s);color:var(--acc)}
+.tag.done{background:var(--grn-s);color:var(--grn)}
+.ic{flex:none;border:0;background:transparent;color:#a2afc1;font-size:1rem;padding:6px 8px;border-radius:8px}
+.ic:hover{background:var(--red-s);color:var(--red)}
+#empty{text-align:center;color:var(--mut);padding:40px 16px}
+#empty b{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:4px}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:2rem;line-height:1;box-shadow:0 10px 24px rgba(47,91,234,.4)}
+.fab:hover{background:#2449c2}
+dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 24px));box-shadow:0 24px 60px rgba(21,32,43,.3);color:var(--ink)}
+dialog::backdrop{background:rgba(21,32,43,.45)}
+form{padding:20px;display:flex;flex-direction:column;gap:14px}
+form h3{margin:0;font-size:1.25rem}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:.88rem}
+label input,label textarea,label select{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-weight:400;font-size:1rem;background:#fff;width:100%}
+label input:focus,label textarea:focus,label select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-s)}
+textarea{min-height:100px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.acts #del{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+.sync{display:inline-block;font-size:.82rem;font-weight:600;padding:4px 12px;border-radius:999px;background:#EEF2F8;color:var(--mut);margin:-6px 0 14px}
+.sync.ok{background:var(--grn-s);color:var(--grn)}
+.sync.err{display:block;background:var(--red-s);color:var(--red);border-radius:12px;padding:10px 14px;line-height:1.4}
+.sync:empty{display:none}
+@media (max-width:520px){.row{grid-template-columns:1fr}h1{font-size:1.6rem}dialog{margin:auto auto 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Minha agenda</h1><div class="date" id="today"></div></div>
+    <button class="btn" id="bell" type="button">Ativar avisos</button>
+  </header>
+  <div id="sync" class="sync" role="status"></div>
+
+  <div class="quick">
+    <input id="quick" type="text" placeholder="Escreva uma tarefa e aperte Enter" aria-label="Nova tarefa rápida" autocomplete="off">
+    <button class="btn pri" id="quickAdd" type="button">Adicionar</button>
+  </div>
+
+  <section id="spot" aria-live="polite"></section>
+
+  <nav class="tabs" id="tabs" aria-label="Filtro">
+    <button data-f="pend" class="on">Pendentes<i id="c-pend">0</i></button>
+    <button data-f="done">Concluídas<i id="c-done">0</i></button>
+    <button data-f="all">Todas<i id="c-all">0</i></button>
+  </nav>
+
+  <ul id="list"></ul>
+  <div id="empty" hidden></div>
+</div>
+
+<button class="fab" id="fab" type="button" aria-label="Nova tarefa com detalhes">+</button>
+<div id="toast" role="status"></div>
+
+<dialog id="dlg">
+  <form id="form">
+    <h3 id="dlgTitle">Nova tarefa</h3>
+    <label>Tarefa<input id="f-title" required maxlength="140" placeholder="O que precisa ser feito?"></label>
+    <label>Anotações<textarea id="f-note" placeholder="Detalhes, links, telefones..."></textarea></label>
+    <div class="row">
+      <label>Data e hora do lembrete<input id="f-due" type="datetime-local"></label>
+      <label>Avisar<select id="f-rem">
+        <option value="0">Na hora</option>
+        <option value="5">5 min antes</option>
+        <option value="15">15 min antes</option>
+        <option value="30">30 min antes</option>
+        <option value="60">1 hora antes</option>
+        <option value="1440">1 dia antes</option>
+      </select></label>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn danger" id="del" hidden>Excluir</button>
+      <button type="button" class="btn" id="cancel">Cancelar</button>
+      <button type="submit" class="btn pri">Salvar tarefa</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, orderBy, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* Analytics desativado (não é necessário para a agenda). Para ligar de novo:
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+const analytics = getAnalytics(app);
+*/
+
+/* ============ FIREBASE ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyAYkTRAiHSMGgMIAma_Jg6K74fLHwksWZE",
+  authDomain: "agenda-9a424.firebaseapp.com",
+  projectId: "agenda-9a424",
+  storageBucket: "agenda-9a424.firebasestorage.app",
+  messagingSenderId: "605897462903",
+  appId: "1:605897462903:web:c47dfc6f224116b46fa272",
+  measurementId: "G-MMRBKYECH3"
+};
+const app = initializeApp(firebaseConfig);
+let db;
+try{ db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }  // funciona offline
+catch(e){ db = getFirestore(app); }
+
+/* Dados em: tarefas/{id}  (acesso aberto, sem login)
+   REGRAS DO FIRESTORE (cole em Firestore > Regras > Publicar):
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /tarefas/{id} {
+         allow read, write: if true;
+       }
+     }
+   }
+*/
+
+/* Cópia local das tarefas (localStorage): serve de reserva se a nuvem falhar e para enviar tarefas antigas ao Firestore */
+const Cache = {
+  key: 'agenda.tarefas.v1',
+  get(){ try{ return JSON.parse(localStorage.getItem(this.key)) || []; }catch(e){ return []; } },
+  set(t){ try{ localStorage.setItem(this.key, JSON.stringify(t)); }catch(e){} }
+};
+/* Versão anterior do Store, desativada (guardada como referência):
+const Store = {
+  key: 'agenda.tarefas.v1',
+  async load(){ try{ return JSON.parse(localStorage.getItem(this.key)) || []; }catch(e){ return []; } },
+  async save(tasks){ try{ localStorage.setItem(this.key, JSON.stringify(tasks)); }catch(e){} }
+};
+*/
+
+function setSync(kind, msg){ const e = $('#sync'); e.className = 'sync ' + kind; e.textContent = msg; }
+function syncMsg(err){
+  const c = err && err.code;
+  if(c === 'permission-denied') return 'Sem permissão no Firestore: publique as regras em Firestore > Regras e recarregue a página. Por enquanto as tarefas ficam só neste navegador.';
+  if(c === 'unavailable') return 'Sem conexão com o Firebase. As tarefas ficam neste aparelho e serão enviadas quando voltar.';
+  return 'Não salvou na nuvem (' + (c || (err && err.message) || 'erro') + '). As tarefas ficam só neste navegador.';
+}
+
+const Store = {
+  last: new Set(), blocked: false, inflight: 0, onData: null,
+  start(onData){
+    this.onData = onData; let first = true, shown = false;
+    const q = query(collection(db,'tarefas'), orderBy('pos'));
+    onSnapshot(q, { includeMetadataChanges:true }, snap => {
+      // ignora: nuvem bloqueada, gravação em andamento (inclui o "desfazer" quando a regra nega) e eco local
+      if(this.blocked || this.inflight > 0 || snap.metadata.hasPendingWrites) return;
+      const arr = snap.docs.map(d => ({ ...d.data(), id:d.id }));
+      if(snap.metadata.fromCache && !arr.length){                   // o servidor ainda não respondeu
+        if(!shown){ shown = true; onData(Cache.get()); setSync('wait','Conectando…'); }
+        return;
+      }
+      const wasFirst = first; first = false;
+      this.last = new Set(arr.map(t => t.id));
+      const local = Cache.get();
+      if(wasFirst && !arr.length && local.length){                  // nuvem vazia: envia as tarefas deste navegador (uma vez)
+        onData(local); this.save(local); toast('Tarefas deste navegador enviadas para a nuvem');
+      }else{ onData(arr); Cache.set(arr); setSync('ok','Sincronizado com a nuvem'); }
+    }, err => { console.error(err); this.blocked = true; onData(Cache.get()); setSync('err', syncMsg(err)); });
+  },
+  async save(tasks){
+    Cache.set(tasks);
+    const b = writeBatch(db), ids = new Set(tasks.map(t => t.id));
+    this.last.forEach(id => { if(!ids.has(id)) b.delete(doc(db,'tarefas',id)); });
+    tasks.forEach((t,i) => b.set(doc(db,'tarefas',t.id), { ...t, pos:i }));
+    this.last = ids; this.inflight++;
+    setSync('wait', navigator.onLine === false ? 'Sem internet: salvo neste aparelho, será enviado ao reconectar' : 'Salvando…');
+    try{ await b.commit(); this.blocked = false; setSync('ok','Salvo na nuvem'); }
+    catch(e){
+      console.error(e); this.blocked = true; setSync('err', syncMsg(e));
+      setTimeout(() => this.onData && this.onData(Cache.get()), 0);   // mantém na tela o que a nuvem não aceitou
+    }
+    finally{ this.inflight--; }
+  }
+};
+
+const $ = s => document.querySelector(s);
+let tasks = [], filter = 'pend', drag = null, editingId = null;
+const save = () => Store.save(tasks);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dueMs = t => t.due ? new Date(t.due).getTime() : null;
+const alertAt = t => t.due ? dueMs(t) - (+t.remind||0)*60000 : null;
+const toLocal = ms => new Date(ms - new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,16);
+
+function fmt(due){
+  const d = new Date(due), n = new Date();
+  const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const diff = Math.round((day - t0)/864e5);
+  const h = d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(diff===0) return 'Hoje, '+h;
+  if(diff===1) return 'Amanhã, '+h;
+  if(diff===-1) return 'Ontem, '+h;
+  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})+', '+h;
+}
+function status(t, now){
+  if(t.done) return 'done';
+  if(!t.due) return 'none';
+  if(now > dueMs(t)) return 'late';
+  if(now >= alertAt(t)) return 'alert';
+  return 'ok';
+}
+
+/* ============ RENDER ============ */
+function render(){
+  const now = Date.now();
+  $('#today').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+
+  // destaque dentro do programa
+  const act = tasks.filter(t => !t.done && t.due && now >= alertAt(t)).sort((a,b) => dueMs(a)-dueMs(b));
+  $('#spot').innerHTML = act.length ? '<h2>Em destaque agora</h2>' + act.map(t =>
+    `<div class="spot ${now>dueMs(t)?'late':''}" data-id="${t.id}">
+      <div class="sbody"><b>${esc(t.title)}</b><span>${now>dueMs(t)?'Atrasada: ':''}${fmt(t.due)}</span>${t.note?`<span>${esc(t.note.slice(0,120))}</span>`:''}</div>
+      <div class="sbtn"><button class="btn pri" data-a="toggle">Concluir</button><button class="btn" data-a="snooze">Adiar 10 min</button></div>
+    </div>`).join('') : '';
+  document.title = (act.length ? '('+act.length+') ' : '') + 'Minha agenda';
+
+  // contadores e filtro
+  const pend = tasks.filter(t => !t.done), done = tasks.filter(t => t.done);
+  $('#c-pend').textContent = pend.length; $('#c-done').textContent = done.length; $('#c-all').textContent = tasks.length;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+  const shown = filter==='pend' ? pend : filter==='done' ? done : tasks;
+  const firstPend = pend[0] && pend[0].id;
+
+  $('#list').innerHTML = shown.map(t => {
+    const st = status(t, now), top = t.id === firstPend;
+    return `<li class="task ${st} ${top?'top':''} ${t.done?'done':''}" data-id="${t.id}">
+      <span class="grip" title="Arraste para mudar a prioridade" aria-label="Arrastar para priorizar">⋮⋮</span>
+      <button class="chk" data-a="toggle" aria-label="${t.done?'Reabrir':'Concluir'}">${t.done?'✓':''}</button>
+      <div class="body" data-a="edit">
+        <div class="ttl">${esc(t.title)}</div>
+        ${t.note?`<div class="note">${esc(t.note)}</div>`:''}
+        ${top&&!t.done?'<span class="tag top">Prioridade máxima</span>':''}
+        ${t.due?`<span class="tag ${st}">${st==='late'?'Atrasada: ':''}${fmt(t.due)}</span>`:''}
+      </div>
+      <button class="ic" data-a="del" aria-label="Excluir tarefa">✕</button>
+    </li>`;
+  }).join('');
+
+  const empty = $('#empty');
+  empty.hidden = shown.length > 0;
+  empty.innerHTML = filter==='done' ? '<b>Nada concluído ainda</b>Marque uma tarefa para vê-la aqui.'
+    : '<b>Sua agenda está livre</b>Escreva uma tarefa acima ou toque em + para criar uma com lembrete.';
+}
+
+/* ============ AÇÕES ============ */
+function toast(msg){ const el=$('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2600); }
+
+function openDlg(id){
+  editingId = id || null;
+  const t = tasks.find(x => x.id === id);
+  $('#dlgTitle').textContent = t ? 'Editar tarefa' : 'Nova tarefa';
+  $('#f-title').value = t ? t.title : '';
+  $('#f-note').value = t ? t.note : '';
+  $('#f-due').value = t ? t.due : '';
+  $('#f-rem').value = t ? String(t.remind||0) : '0';
+  $('#del').hidden = !t;
+  $('#dlg').showModal();
+  $('#f-title').focus();
+}
+
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const data = { title:$('#f-title').value.trim(), note:$('#f-note').value.trim(), due:$('#f-due').value, remind:+$('#f-rem').value };
+  if(!data.title) return;
+  if(data.due) askPermission(true);
+  const t = tasks.find(x => x.id === editingId);
+  if(t){ if(t.due!==data.due || t.remind!==data.remind) t.notified = false; Object.assign(t, data); }
+  else tasks.push({ id:uid(), done:false, notified:false, created:Date.now(), ...data });
+  $('#dlg').close(); save(); render(); tick();
+});
+$('#cancel').onclick = () => $('#dlg').close();
+$('#del').onclick = () => { removeTask(editingId); $('#dlg').close(); };
+$('#fab').onclick = () => openDlg();
+
+function addQuick(){
+  const v = $('#quick').value.trim(); if(!v) return;
+  tasks.push({ id:uid(), title:v, note:'', due:'', remind:0, done:false, notified:false, created:Date.now() });
+  $('#quick').value=''; filter = filter==='done' ? 'pend' : filter; save(); render();
+}
+$('#quick').addEventListener('keydown', e => { if(e.key==='Enter') addQuick(); });
+$('#quickAdd').onclick = addQuick;
+
+function removeTask(id){
+  const t = tasks.find(x => x.id===id); if(!t) return;
+  if(!confirm('Excluir “'+t.title+'”?')) return;
+  tasks = tasks.filter(x => x.id!==id); save(); render();
+}
+
+document.addEventListener('click', e => {
+  const tab = e.target.closest('#tabs button');
+  if(tab){ filter = tab.dataset.f; render(); return; }
+  const el = e.target.closest('[data-a]'); if(!el) return;
+  const id = el.closest('[data-id]')?.dataset.id; const t = tasks.find(x => x.id===id); if(!t) return;
+  const a = el.dataset.a;
+  if(a==='toggle'){ t.done = !t.done; save(); render(); if(t.done) toast('Tarefa concluída'); }
+  else if(a==='edit') openDlg(id);
+  else if(a==='del') removeTask(id);
+  else if(a==='snooze'){ t.due = toLocal(Date.now()+10*60000); t.remind = 0; t.notified = false; save(); render(); toast('Adiada em 10 minutos'); }
+});
+
+/* ============ ARRASTAR PARA PRIORIZAR (mouse e toque) ============ */
+const list = $('#list');
+list.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'); if(!g) return;
+  drag = g.closest('.task'); drag.classList.add('dragging'); list.classList.add('sorting');
+  list.setPointerCapture(e.pointerId); e.preventDefault();
+});
+list.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const next = [...list.querySelectorAll('.task:not(.dragging)')].find(s => { const r = s.getBoundingClientRect(); return e.clientY < r.top + r.height/2; });
+  list.insertBefore(drag, next || null);
+  if(e.clientY < 90) scrollBy(0,-14); else if(e.clientY > innerHeight-90) scrollBy(0,14);
+});
+function endDrag(){
+  if(!drag) return;
+  const ids = [...list.querySelectorAll('.task')].map(x => x.dataset.id);
+  const byId = Object.fromEntries(tasks.map(t => [t.id,t]));
+  const slots = tasks.map((t,i) => ids.includes(t.id) ? i : -1).filter(i => i>=0);
+  slots.forEach((s,i) => tasks[s] = byId[ids[i]]);
+  drag = null; list.classList.remove('sorting'); save(); render();
+}
+list.addEventListener('pointerup', endDrag);
+list.addEventListener('pointercancel', endDrag);
+
+/* ============ NOTIFICAÇÕES ============ */
+function updateBell(){
+  const b = $('#bell');
+  if(!('Notification' in window)){ b.textContent = 'Sem suporte a avisos'; b.disabled = true; return; }
+  const p = Notification.permission;
+  b.className = 'btn ' + (p==='granted' ? 'on' : p==='denied' ? 'off' : '');
+  b.textContent = p==='granted' ? 'Avisos ativos' : p==='denied' ? 'Avisos bloqueados' : 'Ativar avisos';
+  b.title = p==='denied' ? 'Libere as notificações nas configurações do navegador' : '';
+}
+function askPermission(silent){
+  if(!('Notification' in window) || Notification.permission !== 'default') return;
+  Notification.requestPermission().then(updateBell);
+}
+$('#bell').onclick = () => {
+  if(Notification.permission==='denied') toast('Libere as notificações nas configurações do navegador');
+  else askPermission();
+};
+
+let ac;
+function beep(){
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination); o.frequency.value = 880;
+    g.gain.setValueAtTime(.15, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime+.6);
+    o.start(); o.stop(ac.currentTime+.6);
+  }catch(e){}
+}
+function notify(t){
+  beep(); toast('Lembrete: '+t.title);
+  if('Notification' in window && Notification.permission==='granted'){
+    try{
+      const n = new Notification('⏰ '+t.title, { body:(t.note || 'Lembrete da sua agenda')+'\n'+fmt(t.due), tag:t.id, requireInteraction:true });
+      n.onclick = () => { window.focus(); n.close(); };
+    }catch(e){ /* alguns celulares exigem Service Worker (veja observações) */ }
+  }
+}
+function tick(){
+  const now = Date.now(); let changed = false;
+  tasks.forEach(t => { const a = alertAt(t); if(!t.done && a && !t.notified && now >= a){ t.notified = true; changed = true; notify(t); } });
+  if(changed) save();
+  if(!drag) render();
+}
+
+/* ============ INÍCIO ============ */
+updateBell(); render();
+setInterval(tick, 15000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) tick(); });
+Store.start(arr => { if(drag) return; tasks = arr; render(); tick(); });
+</script>
+</body>
+</html>
