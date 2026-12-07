@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Minha Agenda</title>
+<title>Minha central</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F2F5F9;--card:#fff;--ink:#15202B;--mut:#66758A;--line:#E1E7EF;--acc:#2F5BEA;--acc-s:#E8EEFF;--amb:#F5A623;--amb-s:#FFF4DB;--red:#D9363E;--red-s:#FDECEC;--grn:#1E9E6A;--grn-s:#E4F6EE;
@@ -88,18 +88,89 @@ textarea{min-height:100px;resize:vertical}
 .sync.ok{background:var(--grn-s);color:var(--grn)}
 .sync.err{display:block;background:var(--red-s);color:var(--red);border-radius:12px;padding:10px 14px;line-height:1.4}
 .sync:empty{display:none}
+.views{display:flex;gap:6px;background:#E6ECF4;border-radius:14px;padding:4px;margin-bottom:12px}
+.views button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px;font-weight:700;color:var(--mut)}
+.views button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(21,32,43,.12)}
+#q{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;font-size:1rem;margin-bottom:14px}
+#q:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-s)}
+.tagbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tagbar:empty{display:none}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:600;color:var(--mut)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.notes{columns:2 250px;column-gap:12px}
+.note-card{break-inside:avoid;margin-bottom:12px;border:1px solid rgba(21,32,43,.08);border-radius:16px;padding:14px 14px 10px;cursor:pointer;position:relative;box-shadow:0 1px 2px rgba(21,32,43,.04)}
+.note-card:hover{box-shadow:0 6px 18px rgba(21,32,43,.12)}
+.note-card h3{margin:0 26px 6px 0;font-size:1.02rem;overflow-wrap:anywhere}
+.nb{font-size:.9rem;max-height:11em;overflow:hidden;overflow-wrap:anywhere;line-height:1.45}
+.nb .h{font-weight:800;margin-top:4px}
+.nb .li{padding-left:14px;position:relative}
+.nb .li::before{content:"•";position:absolute;left:2px}
+.nb .sp{height:.5em}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:2px 0}
+.ck.on span:last-child{text-decoration:line-through;color:var(--mut)}
+.bx{flex:none;width:17px;height:17px;border:2px solid #9aa8bb;border-radius:5px;background:#fff;color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center;margin-top:2px}
+.ck.on .bx{background:var(--grn);border-color:var(--grn)}
+.pin{position:absolute;top:8px;right:8px;border:0;background:transparent;color:#b6c0cf;font-size:1.1rem;border-radius:8px;padding:2px 6px}
+.pin.on{color:var(--amb)}
+.note-card small{display:block;margin-top:8px;color:var(--mut);font-size:.75rem}
+#ndlg{width:min(680px,calc(100% - 24px))}
+.nform{padding:18px;display:flex;flex-direction:column;gap:10px}
+#n-title{border:0;background:transparent;font-size:1.3rem;font-weight:800;padding:6px 2px;width:100%}
+#n-body{border:0;background:transparent;min-height:42vh;resize:none;font-size:1rem;line-height:1.5;width:100%}
+#n-tags{border:0;border-top:1px solid rgba(21,32,43,.1);background:transparent;padding:10px 2px;width:100%}
+#n-title:focus,#n-body:focus,#n-tags:focus{outline:none}
+.ntools{display:flex;gap:6px;flex-wrap:wrap}
+.ntools button{border:1px solid rgba(21,32,43,.12);background:rgba(255,255,255,.7);border-radius:10px;padding:6px 10px;font-weight:600;font-size:.85rem}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(21,32,43,.18);padding:0}
+.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+#nempty{text-align:center;color:var(--mut);padding:40px 16px}
+#nempty b{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:4px}
+footer{margin-top:30px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hdr-r{display:flex;gap:8px;flex-wrap:wrap}
+#lock{display:none;min-height:80vh;align-items:center;justify-content:center;padding:20px}
+body.locked #lock{display:flex}
+body.locked .wrap,body.locked .fab{display:none}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 26px;width:min(380px,100%);text-align:center;box-shadow:0 10px 30px rgba(21,32,43,.08)}
+.lcard p{color:var(--mut);margin:10px 0 18px}
+.lform{padding:0;gap:12px}
+.lform input[type=password]{border:1px solid var(--line);border-radius:12px;padding:13px;font-size:1rem;width:100%}
+.lform input[type=password]:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-s)}
+.lform .btn{width:100%}
+.rem{flex-direction:row;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--mut)}
+#lockerr{color:var(--red);font-size:.88rem;margin-top:12px;min-height:1.2em}
 @media (max-width:520px){.row{grid-template-columns:1fr}h1{font-size:1.6rem}dialog{margin:auto auto 12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
+<main id="lock">
+  <div class="lcard">
+    <h1>Minha central</h1>
+    <p>Acesso protegido. Digite a senha para entrar.</p>
+    <form id="lockform" class="lform">
+      <input id="lockpass" type="password" placeholder="Senha" autocomplete="current-password" required>
+      <label class="rem"><input id="remember" type="checkbox" checked> Manter conectado neste aparelho</label>
+      <button class="btn pri" type="submit">Entrar</button>
+    </form>
+    <div id="lockerr" role="alert"></div>
+  </div>
+</main>
+
 <div class="wrap">
   <header>
-    <div><h1>Minha agenda</h1><div class="date" id="today"></div></div>
-    <button class="btn" id="bell" type="button">Ativar avisos</button>
+    <div><h1>Minha central</h1><div class="date" id="today"></div></div>
+    <div class="hdr-r"><button class="btn" id="bell" type="button">Ativar avisos</button><button class="btn" id="lockbtn" type="button">Bloquear</button></div>
   </header>
   <div id="sync" class="sync" role="status"></div>
 
+  <nav class="views" id="views" aria-label="Seção">
+    <button data-v="tasks" class="on">Tarefas</button>
+    <button data-v="notes">Notas</button>
+  </nav>
+  <input id="q" type="search" placeholder="Buscar nas tarefas…" aria-label="Buscar" autocomplete="off">
+
+  <div id="vTasks">
   <div class="quick">
     <input id="quick" type="text" placeholder="Escreva uma tarefa e aperte Enter" aria-label="Nova tarefa rápida" autocomplete="off">
     <button class="btn pri" id="quickAdd" type="button">Adicionar</button>
@@ -109,12 +180,26 @@ textarea{min-height:100px;resize:vertical}
 
   <nav class="tabs" id="tabs" aria-label="Filtro">
     <button data-f="pend" class="on">Pendentes<i id="c-pend">0</i></button>
+    <button data-f="hoje">Hoje<i id="c-hoje">0</i></button>
     <button data-f="done">Concluídas<i id="c-done">0</i></button>
     <button data-f="all">Todas<i id="c-all">0</i></button>
   </nav>
 
   <ul id="list"></ul>
   <div id="empty" hidden></div>
+  </div>
+
+  <div id="vNotes" hidden>
+    <div class="tagbar" id="tagbar"></div>
+    <div class="notes" id="notes"></div>
+    <div id="nempty" class="empty" hidden></div>
+  </div>
+
+  <footer>
+    <button class="btn" id="exp" type="button">Exportar backup</button>
+    <button class="btn" id="imp" type="button">Importar backup</button>
+    <input id="impf" type="file" accept="application/json,.json" hidden>
+  </footer>
 </div>
 
 <button class="fab" id="fab" type="button" aria-label="Nova tarefa com detalhes">+</button>
@@ -136,12 +221,39 @@ textarea{min-height:100px;resize:vertical}
         <option value="1440">1 dia antes</option>
       </select></label>
     </div>
+    <label>Repetir<select id="f-rep">
+      <option value="">Não repete</option>
+      <option value="d">Todo dia</option>
+      <option value="w">Toda semana</option>
+      <option value="m">Todo mês</option>
+    </select></label>
     <div class="acts">
       <button type="button" class="btn danger" id="del" hidden>Excluir</button>
       <button type="button" class="btn" id="cancel">Cancelar</button>
       <button type="submit" class="btn pri">Salvar tarefa</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="ndlg">
+  <div class="nform">
+    <input id="n-title" placeholder="Título" maxlength="120" autocomplete="off">
+    <div class="ntools" id="ntools">
+      <button type="button" data-ins="- [ ] ">☑ Checklist</button>
+      <button type="button" data-ins="- ">• Lista</button>
+      <button type="button" data-ins="# ">Título</button>
+      <button type="button" data-ins="**">Negrito</button>
+      <button type="button" data-ins="date">Data</button>
+    </div>
+    <textarea id="n-body" placeholder="Escreva aqui. Use “- [ ]” para itens de checklist."></textarea>
+    <input id="n-tags" placeholder="Etiquetas separadas por vírgula (ex.: trabalho, ideias)" autocomplete="off">
+    <div class="sw" id="n-colors"></div>
+    <div class="acts">
+      <button type="button" class="btn danger" id="n-del">Excluir</button>
+      <button type="button" class="btn" id="n-pin">★ Fixar</button>
+      <button type="button" class="btn pri" id="n-close">Concluir</button>
+    </div>
+  </div>
 </dialog>
 
 <script type="module">
@@ -167,7 +279,7 @@ let db;
 try{ db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }  // funciona offline
 catch(e){ db = getFirestore(app); }
 
-/* Dados em: tarefas/{id}  (acesso aberto, sem login)
+/* Dados em: tarefas/{id} e notas/{id}  (acesso aberto, sem login)
    REGRAS DO FIRESTORE (cole em Firestore > Regras > Publicar):
    rules_version = '2';
    service cloud.firestore {
@@ -175,16 +287,19 @@ catch(e){ db = getFirestore(app); }
        match /tarefas/{id} {
          allow read, write: if true;
        }
+       match /notas/{id} {
+         allow read, write: if true;
+       }
      }
    }
 */
 
 /* Cópia local das tarefas (localStorage): serve de reserva se a nuvem falhar e para enviar tarefas antigas ao Firestore */
-const Cache = {
-  key: 'agenda.tarefas.v1',
-  get(){ try{ return JSON.parse(localStorage.getItem(this.key)) || []; }catch(e){ return []; } },
-  set(t){ try{ localStorage.setItem(this.key, JSON.stringify(t)); }catch(e){} }
-};
+const mkCache = key => ({
+  get(){ try{ return JSON.parse(localStorage.getItem(key)) || []; }catch(e){ return []; } },
+  set(v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
+});
+const stable = o => JSON.stringify(o, Object.keys(o).sort());
 /* Versão anterior do Store, desativada (guardada como referência):
 const Store = {
   key: 'agenda.tarefas.v1',
@@ -201,46 +316,57 @@ function syncMsg(err){
   return 'Não salvou na nuvem (' + (c || (err && err.message) || 'erro') + '). As tarefas ficam só neste navegador.';
 }
 
-const Store = {
-  last: new Set(), blocked: false, inflight: 0, onData: null,
-  start(onData){
-    this.onData = onData; let first = true, shown = false;
-    const q = query(collection(db,'tarefas'), orderBy('pos'));
-    onSnapshot(q, { includeMetadataChanges:true }, snap => {
-      // ignora: nuvem bloqueada, gravação em andamento (inclui o "desfazer" quando a regra nega) e eco local
-      if(this.blocked || this.inflight > 0 || snap.metadata.hasPendingWrites) return;
-      const arr = snap.docs.map(d => ({ ...d.data(), id:d.id }));
-      if(snap.metadata.fromCache && !arr.length){                   // o servidor ainda não respondeu
-        if(!shown){ shown = true; onData(Cache.get()); setSync('wait','Conectando…'); }
-        return;
-      }
-      const wasFirst = first; first = false;
-      this.last = new Set(arr.map(t => t.id));
-      const local = Cache.get();
-      if(wasFirst && !arr.length && local.length){                  // nuvem vazia: envia as tarefas deste navegador (uma vez)
-        onData(local); this.save(local); toast('Tarefas deste navegador enviadas para a nuvem');
-      }else{ onData(arr); Cache.set(arr); setSync('ok','Sincronizado com a nuvem'); }
-    }, err => { console.error(err); this.blocked = true; onData(Cache.get()); setSync('err', syncMsg(err)); });
-  },
-  async save(tasks){
-    Cache.set(tasks);
-    const b = writeBatch(db), ids = new Set(tasks.map(t => t.id));
-    this.last.forEach(id => { if(!ids.has(id)) b.delete(doc(db,'tarefas',id)); });
-    tasks.forEach((t,i) => b.set(doc(db,'tarefas',t.id), { ...t, pos:i }));
-    this.last = ids; this.inflight++;
-    setSync('wait', navigator.onLine === false ? 'Sem internet: salvo neste aparelho, será enviado ao reconectar' : 'Salvando…');
-    try{ await b.commit(); this.blocked = false; setSync('ok','Salvo na nuvem'); }
-    catch(e){
-      console.error(e); this.blocked = true; setSync('err', syncMsg(e));
-      setTimeout(() => this.onData && this.onData(Cache.get()), 0);   // mantém na tela o que a nuvem não aceitou
+/* Uma "loja" por coleção do Firestore. Só grava no Firestore o que mudou. */
+function makeStore(col, key){
+  const cache = mkCache(key);
+  return {
+    last: new Set(), sig: new Map(), blocked: false, inflight: 0, onData: null,
+    start(onData){
+      this.onData = onData; let first = true, shown = false;
+      const q = query(collection(db,col), orderBy('pos'));
+      onSnapshot(q, { includeMetadataChanges:true }, snap => {
+        if(this.blocked || this.inflight > 0 || snap.metadata.hasPendingWrites) return;
+        const arr = snap.docs.map(d => ({ ...d.data(), id:d.id }));
+        if(snap.metadata.fromCache && !arr.length){
+          if(!shown){ shown = true; onData(cache.get()); setSync('wait','Conectando…'); }
+          return;
+        }
+        const wasFirst = first; first = false;
+        this.last = new Set(arr.map(t => t.id));
+        this.sig = new Map(arr.map((t,i) => [t.id, stable({ ...t, pos:i })]));
+        const local = cache.get();
+        if(wasFirst && !arr.length && local.length){ onData(local); this.save(local); toast('Dados deste navegador enviados para a nuvem'); }
+        else{ onData(arr); cache.set(arr); setSync('ok','Sincronizado com a nuvem'); }
+      }, err => { console.error(err); this.blocked = true; onData(cache.get()); setSync('err', syncMsg(err)); });
+    },
+    async save(items){
+      cache.set(items);
+      const ops = [], ids = new Set(items.map(t => t.id));
+      this.last.forEach(id => { if(!ids.has(id)){ ops.push(b => b.delete(doc(db,col,id))); this.sig.delete(id); } });
+      items.forEach((t,i) => { const d = { ...t, pos:i }, sg = stable(d); if(this.sig.get(t.id) !== sg){ ops.push(b => b.set(doc(db,col,t.id), d)); this.sig.set(t.id, sg); } });
+      this.last = ids;
+      if(!ops.length) return;
+      this.inflight++;
+      setSync('wait', navigator.onLine === false ? 'Sem internet: salvo neste aparelho, será enviado ao reconectar' : 'Salvando…');
+      try{
+        for(let i = 0; i < ops.length; i += 400){ const b = writeBatch(db); ops.slice(i, i+400).forEach(f => f(b)); await b.commit(); }
+        this.blocked = false; setSync('ok','Salvo na nuvem');
+      }catch(e){
+        console.error(e); this.blocked = true; this.sig = new Map(); setSync('err', syncMsg(e));
+        setTimeout(() => this.onData && this.onData(cache.get()), 0);   // mantém na tela o que a nuvem não aceitou
+      }finally{ this.inflight--; }
     }
-    finally{ this.inflight--; }
-  }
-};
+  };
+}
+const Store = makeStore('tarefas', 'agenda.tarefas.v1');
+const NStore = makeStore('notas', 'agenda.notas.v1');
 
 const $ = s => document.querySelector(s);
-let tasks = [], filter = 'pend', drag = null, editingId = null;
+let tasks = [], notes = [], filter = 'pend', drag = null, editingId = null, view = 'tasks', tagF = '', editingN = null, ntimer = null;
 const save = () => Store.save(tasks);
+const saveN = () => NStore.save(notes);
+const endToday = () => { const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); };
+const REP = { d:'Diária', w:'Semanal', m:'Mensal' };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dueMs = t => t.due ? new Date(t.due).getTime() : null;
@@ -266,7 +392,7 @@ function status(t, now){
 }
 
 /* ============ RENDER ============ */
-function render(){
+function renderTasks(){
   const now = Date.now();
   $('#today').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 
@@ -277,13 +403,16 @@ function render(){
       <div class="sbody"><b>${esc(t.title)}</b><span>${now>dueMs(t)?'Atrasada: ':''}${fmt(t.due)}</span>${t.note?`<span>${esc(t.note.slice(0,120))}</span>`:''}</div>
       <div class="sbtn"><button class="btn pri" data-a="toggle">Concluir</button><button class="btn" data-a="snooze">Adiar 10 min</button></div>
     </div>`).join('') : '';
-  document.title = (act.length ? '('+act.length+') ' : '') + 'Minha agenda';
+  document.title = (act.length ? '('+act.length+') ' : '') + 'Minha central';
 
   // contadores e filtro
   const pend = tasks.filter(t => !t.done), done = tasks.filter(t => t.done);
   $('#c-pend').textContent = pend.length; $('#c-done').textContent = done.length; $('#c-all').textContent = tasks.length;
+  $('#c-hoje').textContent = pend.filter(t => t.due && dueMs(t) <= endToday()).length;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
-  const shown = filter==='pend' ? pend : filter==='done' ? done : tasks;
+  const q = ($('#q').value || '').trim().toLowerCase();
+  let shown = filter==='pend' ? pend : filter==='done' ? done : filter==='hoje' ? pend.filter(t => t.due && dueMs(t) <= endToday()) : tasks;
+  if(q) shown = shown.filter(t => (t.title+' '+t.note).toLowerCase().includes(q));
   const firstPend = pend[0] && pend[0].id;
 
   $('#list').innerHTML = shown.map(t => {
@@ -295,6 +424,7 @@ function render(){
         <div class="ttl">${esc(t.title)}</div>
         ${t.note?`<div class="note">${esc(t.note)}</div>`:''}
         ${top&&!t.done?'<span class="tag top">Prioridade máxima</span>':''}
+        ${t.repeat?`<span class="tag">↻ ${REP[t.repeat]}</span>`:''}
         ${t.due?`<span class="tag ${st}">${st==='late'?'Atrasada: ':''}${fmt(t.due)}</span>`:''}
       </div>
       <button class="ic" data-a="del" aria-label="Excluir tarefa">✕</button>
@@ -318,6 +448,7 @@ function openDlg(id){
   $('#f-note').value = t ? t.note : '';
   $('#f-due').value = t ? t.due : '';
   $('#f-rem').value = t ? String(t.remind||0) : '0';
+  $('#f-rep').value = t ? (t.repeat||'') : '';
   $('#del').hidden = !t;
   $('#dlg').showModal();
   $('#f-title').focus();
@@ -325,7 +456,7 @@ function openDlg(id){
 
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
-  const data = { title:$('#f-title').value.trim(), note:$('#f-note').value.trim(), due:$('#f-due').value, remind:+$('#f-rem').value };
+  const data = { title:$('#f-title').value.trim(), note:$('#f-note').value.trim(), due:$('#f-due').value, remind:+$('#f-rem').value, repeat:$('#f-rep').value };
   if(!data.title) return;
   if(data.due) askPermission(true);
   const t = tasks.find(x => x.id === editingId);
@@ -335,7 +466,7 @@ $('#form').addEventListener('submit', e => {
 });
 $('#cancel').onclick = () => $('#dlg').close();
 $('#del').onclick = () => { removeTask(editingId); $('#dlg').close(); };
-$('#fab').onclick = () => openDlg();
+$('#fab').onclick = () => view === 'notes' ? openNote() : openDlg();
 
 function addQuick(){
   const v = $('#quick').value.trim(); if(!v) return;
@@ -357,7 +488,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if(!el) return;
   const id = el.closest('[data-id]')?.dataset.id; const t = tasks.find(x => x.id===id); if(!t) return;
   const a = el.dataset.a;
-  if(a==='toggle'){ t.done = !t.done; save(); render(); if(t.done) toast('Tarefa concluída'); }
+  if(a==='toggle'){ t.done = !t.done; const nx = t.done ? spawnNext(t) : false; save(); render(); if(t.done) toast(nx ? 'Concluída. A próxima repetição foi criada' : 'Tarefa concluída'); }
   else if(a==='edit') openDlg(id);
   else if(a==='del') removeTask(id);
   else if(a==='snooze'){ t.due = toLocal(Date.now()+10*60000); t.remind = 0; t.notified = false; save(); render(); toast('Adiada em 10 minutos'); }
@@ -428,14 +559,170 @@ function tick(){
   const now = Date.now(); let changed = false;
   tasks.forEach(t => { const a = alertAt(t); if(!t.done && a && !t.notified && now >= a){ t.notified = true; changed = true; notify(t); } });
   if(changed) save();
-  if(!drag) render();
+  if(!drag) renderTasks();
 }
 
-/* ============ INÍCIO ============ */
+/* ============ REPETIÇÃO DE TAREFAS ============ */
+function spawnNext(t){
+  if(!t.repeat || !t.due || t.spawned) return false;
+  const d = new Date(t.due), now = Date.now();
+  do{ if(t.repeat==='d') d.setDate(d.getDate()+1); else if(t.repeat==='w') d.setDate(d.getDate()+7); else d.setMonth(d.getMonth()+1); }while(d.getTime() <= now);
+  t.spawned = true;
+  tasks.splice(tasks.indexOf(t)+1, 0, { ...t, id:uid(), done:false, notified:false, spawned:false, due:toLocal(d.getTime()) });
+  return true;
+}
+
+/* ============ NOTAS ============ */
+const COLORS = ['#FFFFFF','#FFF4C2','#DDF3E4','#DDEBFF','#FFE1EA','#EBE3FF'];
+const inl = x => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function mdLite(body){
+  return body.split('\n').map((ln,i) => {
+    let m;
+    if((m = /^\s*[-*] \[( |x|X)\] ?(.*)$/.exec(ln))){ const on = m[1] !== ' '; return '<div class="ck '+(on?'on':'')+'" data-a="ck" data-i="'+i+'"><span class="bx">'+(on?'✓':'')+'</span><span>'+inl(m[2])+'</span></div>'; }
+    if((m = /^#{1,3} (.*)$/.exec(ln))) return '<div class="h">'+inl(m[1])+'</div>';
+    if((m = /^\s*[-*] (.*)$/.exec(ln))) return '<div class="li">'+inl(m[1])+'</div>';
+    return ln.trim() ? '<div>'+inl(ln)+'</div>' : '<div class="sp"></div>';
+  }).join('');
+}
+function renderNotes(){
+  const q = ($('#q').value || '').trim().toLowerCase();
+  const tags = [...new Set(notes.flatMap(n => n.tags || []))].sort();
+  if(tagF && !tags.includes(tagF)) tagF = '';
+  $('#tagbar').innerHTML = tags.length ? '<button class="chip '+(tagF?'':'on')+'" data-t="">Todas</button>' + tags.map(t => '<button class="chip '+(t===tagF?'on':'')+'" data-t="'+esc(t)+'">#'+esc(t)+'</button>').join('') : '';
+  const list = notes.filter(n => (!tagF || (n.tags||[]).includes(tagF)) && (!q || (n.title+' '+n.body+' '+(n.tags||[]).join(' ')).toLowerCase().includes(q)))
+    .sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0) || b.updated - a.updated);
+  $('#notes').innerHTML = list.map(n => `<article class="note-card" style="background:${n.color||'#fff'}" data-id="${n.id}">
+    <button class="pin ${n.pinned?'on':''}" data-a="pin" aria-label="Fixar nota">★</button>
+    ${n.title?`<h3>${esc(n.title)}</h3>`:''}<div class="nb">${mdLite(n.body||'')}</div>
+    ${(n.tags||[]).length?`<div>${n.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}
+    <small>${fmt(n.updated)}</small></article>`).join('');
+  const ne = $('#nempty'); ne.hidden = list.length > 0;
+  ne.innerHTML = notes.length ? '<b>Nenhuma nota encontrada</b>Tente outra busca ou etiqueta.' : '<b>Comece sua primeira nota</b>Toque em + para criar. Use “- [ ]” para fazer listas de verificação.';
+}
+function render(){ renderTasks(); if(view === 'notes') renderNotes(); }
+
+$('#notes').addEventListener('click', e => {
+  const card = e.target.closest('.note-card'); if(!card) return;
+  const n = notes.find(x => x.id === card.dataset.id); if(!n) return;
+  const ck = e.target.closest('[data-a="ck"]');
+  if(ck){ const L = n.body.split('\n'), i = +ck.dataset.i; L[i] = L[i].replace(/\[( |x|X)\]/, m => m === '[ ]' ? '[x]' : '[ ]'); n.body = L.join('\n'); saveN(); renderNotes(); return; }
+  if(e.target.closest('[data-a="pin"]')){ n.pinned = !n.pinned; saveN(); renderNotes(); return; }
+  openNote(n.id);
+});
+$('#tagbar').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(!b) return; tagF = b.dataset.t; renderNotes(); });
+
+function paintNote(){
+  const n = editingN; if(!n) return;
+  $('#ndlg').style.background = n.color || '#fff';
+  $('#n-pin').textContent = n.pinned ? '★ Fixada' : '★ Fixar';
+  $('#n-colors').innerHTML = COLORS.map(c => '<button type="button" style="background:'+c+'" data-c="'+c+'" class="'+(c === (n.color||COLORS[0]) ? 'on' : '')+'" aria-label="Cor da nota"></button>').join('');
+}
+function openNote(id){
+  const n = notes.find(x => x.id === id) || { id:uid(), title:'', body:'', color:COLORS[0], pinned:false, tags:[], created:Date.now(), updated:Date.now(), _new:true };
+  editingN = n;
+  $('#n-title').value = n.title; $('#n-body').value = n.body; $('#n-tags').value = (n.tags||[]).join(', ');
+  paintNote(); $('#ndlg').showModal(); (n._new ? $('#n-title') : $('#n-body')).focus();
+}
+function commitNote(final){
+  const n = editingN; if(!n) return;
+  n.title = $('#n-title').value; n.body = $('#n-body').value;
+  n.tags = $('#n-tags').value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean);
+  const empty = !n.title.trim() && !n.body.trim();
+  if(empty){ if(final && !n._new){ notes = notes.filter(x => x.id !== n.id); saveN(); renderNotes(); } return; }
+  n.updated = Date.now();
+  if(n._new){ delete n._new; notes.push(n); }
+  saveN(); renderNotes();
+}
+const later = () => { clearTimeout(ntimer); ntimer = setTimeout(() => commitNote(false), 600); };
+['#n-title','#n-body','#n-tags'].forEach(id => $(id).addEventListener('input', later));
+$('#n-colors').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if(!b || !editingN) return; editingN.color = b.dataset.c; paintNote(); later(); });
+$('#n-pin').onclick = () => { if(!editingN) return; editingN.pinned = !editingN.pinned; paintNote(); later(); };
+$('#n-close').onclick = () => $('#ndlg').close();
+$('#n-del').onclick = () => {
+  const n = editingN; if(!n) return;
+  if(!n._new && !confirm('Excluir esta nota?')) return;
+  if(!n._new){ notes = notes.filter(x => x.id !== n.id); saveN(); }
+  editingN = null; $('#ndlg').close(); renderNotes();
+};
+$('#ndlg').addEventListener('close', () => { clearTimeout(ntimer); commitNote(true); editingN = null; });
+$('#ndlg').addEventListener('click', e => { if(e.target === $('#ndlg')) $('#ndlg').close(); });
+$('#ntools').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const ta = $('#n-body'), k = b.dataset.ins, st = ta.selectionStart, en = ta.selectionEnd;
+  if(k === '**') ta.setRangeText('**' + ta.value.slice(st, en) + '**', st, en, 'end');
+  else if(k === 'date') ta.setRangeText(new Date().toLocaleDateString('pt-BR'), st, en, 'end');
+  else{ const ls = ta.value.lastIndexOf('\n', st-1) + 1; ta.setRangeText(k, ls, ls, 'end'); }
+  ta.focus(); ta.dispatchEvent(new Event('input'));
+});
+$('#n-body').addEventListener('keydown', e => {            // Enter continua a lista ou o checklist
+  if(e.key !== 'Enter' || e.shiftKey) return;
+  const ta = e.target, st = ta.selectionStart, ls = ta.value.lastIndexOf('\n', st-1) + 1;
+  const m = /^(\s*(?:[-*] \[[ xX]\] |[-*] ))(.*)$/.exec(ta.value.slice(ls, st)); if(!m) return;
+  e.preventDefault();
+  if(!m[2].trim()) ta.setRangeText('', ls, st, 'end'); else ta.setRangeText('\n' + m[1].replace(/\[[xX]\]/, '[ ]'), st, st, 'end');
+  ta.dispatchEvent(new Event('input'));
+});
+
+/* ============ SEÇÕES, BUSCA E BACKUP ============ */
+function setView(v){
+  view = v; try{ localStorage.setItem('agenda.view', v); }catch(e){}
+  $('#vTasks').hidden = v !== 'tasks'; $('#vNotes').hidden = v !== 'notes';
+  document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#q').placeholder = v === 'notes' ? 'Buscar nas notas…' : 'Buscar nas tarefas…';
+  render();
+}
+$('#views').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setView(b.dataset.v); });
+$('#q').addEventListener('input', render);
+document.addEventListener('keydown', e => {
+  if(e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')){ e.preventDefault(); $('#q').focus(); }
+});
+$('#exp').onclick = () => {
+  const blob = new Blob([JSON.stringify({ versao:1, exportado:new Date().toISOString(), tarefas:tasks, notas:notes }, null, 1)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'agenda-backup-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('#imp').onclick = () => $('#impf').click();
+$('#impf').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    const merge = (cur, inc) => { const m = new Map(cur.map(x => [x.id, x])); (inc || []).forEach(x => { if(x && x.id) m.set(x.id, x); }); return [...m.values()]; };
+    tasks = merge(tasks, d.tarefas); notes = merge(notes, d.notas); save(); saveN(); render(); toast('Backup importado');
+  }catch(err){ toast('Arquivo de backup inválido'); }
+  e.target.value = '';
+};
+
+/* ============ INÍCIO (só roda depois da senha) ============ */
+function boot(){
 updateBell(); render();
 setInterval(tick, 15000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) tick(); });
 Store.start(arr => { if(drag) return; tasks = arr; render(); tick(); });
+NStore.start(arr => { if($('#ndlg').open) return; notes = arr; render(); });
+setView((() => { try{ return localStorage.getItem('agenda.view') === 'notes' ? 'notes' : 'tasks'; }catch(e){ return 'tasks'; } })());
+}
+
+/* ============ SENHA DE ACESSO ============
+   Guardamos só o "hash" (SHA-256) da senha, nunca a senha em texto.
+   Atenção: é uma trava de tela. Não substitui o login do Firebase (veja as regras do Firestore). */
+const PASS_HASH = "11d6a55c74b3303f14ac4eb22af18110d3df606a363714520f78475efb409602";
+const ACCESS_KEY = 'agenda.acesso';
+let fails = 0, booted = false;
+async function sha(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+function unlock(){ document.body.classList.remove('locked'); if(!booted){ booted = true; boot(); } }
+$('#lockform').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#lockerr'); err.textContent = '';
+  if(!(window.crypto && crypto.subtle)){ err.textContent = 'Abra por http://localhost ou pelo endereço hospedado (https).'; return; }
+  await new Promise(r => setTimeout(r, fails * 800));                 // atrasa tentativas erradas seguidas
+  const h = await sha('agenda-central:' + $('#lockpass').value);
+  if(h === PASS_HASH){
+    try{ ($('#remember').checked ? localStorage : sessionStorage).setItem(ACCESS_KEY, h); }catch(e2){}
+    $('#lockpass').value = ''; fails = 0; unlock();
+  }else{ fails++; err.textContent = 'Senha incorreta.'; $('#lockpass').select(); }
+});
+$('#lockbtn').onclick = () => { try{ localStorage.removeItem(ACCESS_KEY); sessionStorage.removeItem(ACCESS_KEY); }catch(e){} location.reload(); };
+try{ if(localStorage.getItem(ACCESS_KEY) === PASS_HASH || sessionStorage.getItem(ACCESS_KEY) === PASS_HASH) unlock(); else $('#lockpass').focus(); }
+catch(e){ $('#lockpass').focus(); }
 </script>
 </body>
 </html>
